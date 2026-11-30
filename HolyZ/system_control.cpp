@@ -46,17 +46,16 @@ namespace Performance {
 // File System Implementation
 namespace FileSystem {
     string fileRead(const string& path) {
-        try {
-            ifstream file(path);
-            if (!file.is_open()) {
-                throw HolyZException("Cannot open file: " + path);
-            }
-            stringstream buffer;
-            buffer << file.rdbuf();
-            return buffer.str();
-        } catch (const exception& e) {
-            throw HolyZException("File read error: " + string(e.what()));
-        }
+        // A missing or unreadable file yields "" rather than throwing, so that
+        // a bad path in a script produces a value the script can test with
+        // fileExists() instead of aborting the whole run.
+        ifstream file(path);
+        if (!file.is_open())
+            return "";
+
+        stringstream buffer;
+        buffer << file.rdbuf();
+        return buffer.str();
     }
     
     bool fileWrite(const string& path, const string& content) {
@@ -421,7 +420,7 @@ namespace Memory {
 }
 
 // Identifier Map Implementation
-void IdentifierMap::insert(const string& identifier, const boost::any& value) {
+void IdentifierMap::insert(const string& identifier, const std::any& value) {
     string normalized = identifier;
     // Convert to lowercase for internal key
     transform(normalized.begin(), normalized.end(), normalized.begin(), ::tolower);
@@ -429,11 +428,11 @@ void IdentifierMap::insert(const string& identifier, const boost::any& value) {
     valueMap[normalized] = value;
 }
 
-boost::any IdentifierMap::find(const string& identifier) {
+std::any IdentifierMap::find(const string& identifier) {
     string normalized = identifier;
     transform(normalized.begin(), normalized.end(), normalized.begin(), ::tolower);
     auto it = valueMap.find(normalized);
-    return it != valueMap.end() ? it->second : boost::any();
+    return it != valueMap.end() ? it->second : std::any();
 }
 
 bool IdentifierMap::exists(const string& identifier) {

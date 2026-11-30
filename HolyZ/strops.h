@@ -1,15 +1,15 @@
 #ifndef STROPS_H
 #define STROPS_H
 
-#include <boost/any.hpp>
+#include <any>
 
 using namespace std;
 
 
-float AnyAsFloat(const boost::any& val);
-string AnyAsString(const boost::any& val);
-int AnyAsInt(const boost::any& val);
-bool AnyAsBool(const boost::any& val);
+float AnyAsFloat(const std::any& val);
+string AnyAsString(const std::any& val);
+int AnyAsInt(const std::any& val);
+bool AnyAsBool(const std::any& val);
 
 
 

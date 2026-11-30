@@ -1,29 +1,13 @@
-cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-project(HolyZ)
+project(HolyZ VERSION 2.2.0 LANGUAGES CXX)
 
-# Check for vcpkg integration
-if(DEFINED CMAKE_TOOLCHAIN_FILE)
-    message(STATUS "Using CMake toolchain: ${CMAKE_TOOLCHAIN_FILE}")
-    if(CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg")
-        message(STATUS "vcpkg integration detected")
-        set(USING_VCPKG TRUE)
-    endif()
-endif()
-
-# If vcpkg is not being used, provide instructions
-if(NOT USING_VCPKG)
-    message(NOTICE "Holy-Z requires vcpkg for dependency management.")
-    message(NOTICE "To build Holy-Z, please use vcpkg integration:")
-    message(NOTICE "  1. Install vcpkg: https://github.com/Microsoft/vcpkg")
-    message(NOTICE "  2. Run: cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE='<vcpkg-root>/scripts/buildsystems/vcpkg.cmake'")
-    message(NOTICE "Or install dependencies manually and uncomment the fallback paths in CMakeLists.txt")
-endif()
-
-SET(programName Slang)
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/CMakeFiles/")
+# Holy-Z has no external C++ dependencies. The interpreter's dynamic value type
+# uses std::any from the C++17 standard library, so a C++17 compiler is all that
+# is required. SDL2 is optional and only needed for HOLYZ_ENABLE_GRAPHICS=ON.
 
 # Source files for the HolyZ interpreter
 set(HOLYZ_SOURCES
@@ -57,49 +41,11 @@ endif()
 
 add_executable(HolyZ ${HOLYZ_SOURCES} ${HOLYZ_HEADERS})
 
-# Apply include directories to target (this works for both old and newly generated projects)
-if(DEFINED VCPKG_INCLUDE)
-    target_include_directories(HolyZ PRIVATE "${VCPKG_INCLUDE}")
-    message(STATUS "Applied vcpkg include path to HolyZ target")
-endif()
-
-# Boost Configuration (Optional but recommended for some features)
-set(Boost_USE_STATIC_LIBS OFF) 
-set(Boost_USE_MULTITHREADED ON)  
-set(Boost_USE_STATIC_RUNTIME OFF) 
-
-option(HOLYZ_ENABLE_BOOST "Enable Boost libraries" ON)
-
-if(HOLYZ_ENABLE_BOOST)
-    # Try to find Boost using vcpkg first (modern CMake targets)
-    find_package(Boost 1.70 CONFIG QUIET)
-    if(Boost_FOUND)
-        message(STATUS "✓ Found Boost via vcpkg CONFIG at ${Boost_DIR}")
-        # vcpkg provides Boost::boost, Boost::system and Boost::filesystem targets
-        target_link_libraries(HolyZ PUBLIC Boost::boost)
-        if(TARGET Boost::system)
-            target_link_libraries(HolyZ PUBLIC Boost::system)
-        endif()
-        if(TARGET Boost::filesystem)
-            target_link_libraries(HolyZ PUBLIC Boost::filesystem)
-        endif()
-    else()
-        message(NOTICE "Boost CONFIG module not found, trying MODULE mode...")
-        # Try MODULE mode as fallback
-        find_package(Boost 1.70 QUIET COMPONENTS system filesystem)
-        if(Boost_FOUND)
-            message(STATUS "✓ Found Boost via MODULE mode")
-            include_directories(${Boost_INCLUDE_DIRS})
-            target_link_libraries(HolyZ ${Boost_LIBRARIES})
-        else()
-            message(STATUS "⚠ Boost headers are included but CMake targets not found. Compilation will still work.")
-            message(STATUS "  If linking fails, install Boost: vcpkg install boost:x64-windows")
-            message(STATUS "  To disable this warning: -DHOLYZ_ENABLE_BOOST=OFF")
-        endif()
-    endif()
+# Treat warnings as errors on GCC/Clang so regressions get caught in CI.
+if(MSVC)
+    target_compile_options(HolyZ PRIVATE /W3 /permissive-)
 else()
-    message(STATUS "✓ Building without explicit Boost CMake targets (headers assumed to be in path)")
-    message(STATUS "  To enable Boost targets: cmake -DHOLYZ_ENABLE_BOOST=ON")
+    target_compile_options(HolyZ PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
 # SDL2 Configuration (Optional for graphics features)

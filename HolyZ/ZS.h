@@ -224,30 +224,10 @@ func PercentToHundred(value, percent)
 // ↓ HOLY C ENHANCED FUNCTIONS ↓ //
 //////////////////////////////////////////
 
-// Holy C style type conversion functions
-func ToInt(value)
-{
-	int result = ZS.Math.Round(value)
-	return result
-}
-
-func ToFloat(value)
-{
-	float result = value + 0.0
-	return result
-}
-
-func ToStr(value)
-{
-	string result = value + ""
-	return result
-}
-
-func ToBool(value)
-{
-	bool result = value == true
-	return result
-}
+// Holy C style type conversion functions (ToInt, ToFloat, ToStr, ToBool) are
+// implemented natively in ExecuteHolyCFunction(). Defining them here as well
+// made the script versions win, and their `value + ""` bodies produced an
+// empty string for every non-string value.
 
 )"
 ;

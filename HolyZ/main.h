@@ -4,7 +4,7 @@
 
 using namespace std;
 
-boost::any ExecuteFunction(const string& functionName, const vector<boost::any>& inputVarVals);
-boost::any EvalExpression(const string& ex, unordered_map<string, boost::any>& variableValues);
+std::any ExecuteFunction(const string& functionName, const vector<std::any>& inputVarVals);
+std::any EvalExpression(const string& ex, unordered_map<string, std::any>& variableValues);
 
 #endif

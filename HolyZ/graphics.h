@@ -10,7 +10,7 @@
 #include <regex>
 #include <limits>
 #include <algorithm>
-#include <boost/any.hpp>
+#include <any>
 #include "strops.h"
 #include "main.h"
 #include <SDL.h>
@@ -24,7 +24,7 @@
 #include <any>
 
 using namespace std;
-using namespace boost;
+using std::any_cast;
 
 int WINDOW_WIDTH = 1280;
 int WINDOW_HEIGHT = 720;
@@ -216,7 +216,7 @@ public:
 		return x == other.x && y == other.y;
 	}
 
-	boost::any SubComponent(std::string componentName)
+	std::any SubComponent(std::string componentName)
 	{
 		if (componentName == "x")
 			return x;
@@ -225,7 +225,7 @@ public:
 		return 0;
 	}
 
-	Vec2 EditSubComponent(std::string componentName, std::string oper, boost::any otherVal)
+	Vec2 EditSubComponent(std::string componentName, std::string oper, std::any otherVal)
 	{
 		if (componentName == "x")
 		{
@@ -406,7 +406,7 @@ public:
 		return position == other.position && angle == other.angle && scale == other.scale && texture == other.texture;
 	}
 
-	boost::any SubComponent(std::string componentName)
+	std::any SubComponent(std::string componentName)
 	{
 		if (componentName == "position")
 			return position;
@@ -423,7 +423,7 @@ public:
 		return 0;
 	}
 
-	Sprite EditSubComponent(std::string componentName, std::string oper, boost::any otherVal)
+	Sprite EditSubComponent(std::string componentName, std::string oper, std::any otherVal)
 	{
 		//cout << ("ComponentName = " + componentName + " Op = " + oper + " OtherVal = " + AnyAsString(otherVal)) << endl;
 		if (componentName == "position")
@@ -593,7 +593,7 @@ public:
 		return 0;
 	}
 
-	boost::any SubComponent(std::string componentName)
+	std::any SubComponent(std::string componentName)
 	{
 		//cerr << componentName << endl;
 		if (componentName == "position")
@@ -619,7 +619,7 @@ public:
 		return 0;
 	}
 
-	Text EditSubComponent(const std::string componentName, const std::string oper, const boost::any otherVal)
+	Text EditSubComponent(const std::string componentName, const std::string oper, const std::any otherVal)
 	{
 		//cerr << componentName << " " << AnyAsString(otherVal) << endl;
 		if (componentName == "position")
@@ -1034,7 +1034,7 @@ int updateLoop()
 
 		SDL_RenderClear(gRenderer);
 
-		ExecuteFunction("Update", vector<boost::any> {dt});
+		ExecuteFunction("Update", vector<std::any> {dt});
 
 		// Present the backbuffer
 		SDL_RenderPresent(gRenderer);
@@ -1066,7 +1066,7 @@ int initGraphics(std::string windowTitle, int width, int height, int pixelScale)
 	//Get window surface
 	gScreenSurface = SDL_GetWindowSurface(gWindow);
 
-	ExecuteFunction("Start", vector<boost::any> {});
+	ExecuteFunction("Start", vector<std::any> {});
 
 	updateLoop();
 

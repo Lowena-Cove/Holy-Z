@@ -2,7 +2,7 @@
 
 #include <string>
 #include <vector>
-#include <boost/any.hpp>
+#include <any>
 #include <unordered_map>
 #include <fstream>
 #include <cstdlib>
@@ -70,8 +70,8 @@ namespace Memory {
 namespace CppEmbedding {
     // Embed and execute C++ code
     bool compileCppBlock(const string& cppCode, const string& outputPath);
-    boost::any executeCompiledCpp(const string& modulePath, const string& functionName, 
-                                  const vector<boost::any>& args);
+    std::any executeCompiledCpp(const string& modulePath, const string& functionName, 
+                                  const vector<std::any>& args);
     
     // Dynamic library loading
     void* loadDynamicLibrary(const string& path);
@@ -101,11 +101,11 @@ namespace ScriptExecution {
 class IdentifierMap {
     // Maps lowercase identifiers to their original case-preserved forms
     unordered_map<string, string> caseMap;
-    unordered_map<string, boost::any> valueMap;
+    unordered_map<string, std::any> valueMap;
     
 public:
-    void insert(const string& identifier, const boost::any& value);
-    boost::any find(const string& identifier);
+    void insert(const string& identifier, const std::any& value);
+    std::any find(const string& identifier);
     bool exists(const string& identifier);
     void remove(const string& identifier);
     string getOriginalCase(const string& identifier);

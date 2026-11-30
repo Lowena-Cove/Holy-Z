@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\charl\Documents\Holy-Z\HolyZ\build-dev\CMakeFiles\dd757f29d5c50aa674994feeb29a13c9\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{E81DF477-45DF-3880-863E-597B9EAB2106}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

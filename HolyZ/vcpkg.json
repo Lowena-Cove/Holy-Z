@@ -1,9 +1,7 @@
 {
   "name": "holy-z",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "description": "Holy-Z programming language interpreter",
   "builtin-baseline": "c8696863d371ab7f46e213d8f5ca923c4aef2a00",
-  "dependencies": [
-    "boost-any"
-  ]
+  "dependencies": []
 }

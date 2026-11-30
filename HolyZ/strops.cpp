@@ -3,13 +3,16 @@
 #include <string>
 #include <regex>
 #include <limits>
-#include <boost/any.hpp>
+#include <any>
 #include "strops.h"
 //#include "builtin.h"
 using namespace std;
 
-const string WHITESPACE = " \t\f";
-//const string WHITESPACE = " \n\r\t\f\v";
+// Whitespace stripped by trim(). \r and \n are included so that scripts saved
+// with Windows (CRLF) line endings tokenize identically to Unix ones; without
+// this a trailing \r sticks to the last token of every line and breaks
+// structure detection such as locating a trailing '{'.
+const string WHITESPACE = " \t\f\r\n\v";
 
 
 bool isNumber(const string& str)
@@ -39,10 +42,16 @@ string unescape(const string& s)
 			case '\\': c = '\\'; break;
 			case 'n': c = '\n'; break;
 			case 't': c = '\t'; break;
-				// all other escapes
-			default:
-				// invalid escape sequence - skip it. alternatively you can copy it as is, throw an exception...
-				continue;
+			case 'r': c = '\r'; break;
+			case '0': c = '\0'; break;
+			case 'a': c = '\a'; break;
+			case 'b': c = '\b'; break;
+			case 'f': c = '\f'; break;
+			case 'v': c = '\v'; break;
+			// An unrecognised escape keeps both characters, so paths such as
+			// "C:\dir" and escaped quotes survive intact instead of silently
+			// losing the backslash.
+			default: c = '\\'; res += c; continue;
 			}
 		}
 		res += c;
@@ -71,24 +80,22 @@ std::string escaped(const std::string& input)
 	return output;
 }
 
+// Strip one layer of surrounding double quotes and resolve escape sequences.
+// A token is only treated as a string literal when it both starts and ends with
+// a quote; anything else is returned untouched (previously an unquoted token
+// such as a bare identifier was sliced as if it were quoted, silently dropping
+// its first and last characters).
 string StringRaw(const string& s)
 {
 	string str = trim(s);
 
-	if (str.size() < 3)
+	if (str.size() < 2)
 		return str;
 
-	string withoutQuotes;
+	if (str.front() == '\"' && str.back() == '\"')
+		return unescape(str.substr(1, str.size() - 2));
 
-	if (str[0] != '\"')
-		withoutQuotes += str[0];
-
-	withoutQuotes += str.substr(1, str.size() - 2);
-
-	if (str[str.size() - 1] != '\"')
-		withoutQuotes += str[str.size() - 1];
-
-	return unescape(withoutQuotes);
+	return str;
 }
 
 string Quoted(const string& s)
