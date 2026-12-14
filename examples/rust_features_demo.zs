@@ -1,6 +1,10 @@
 // Holy Z - Rust-Inspired Features Example
 // Demonstrates Result, Option, and Rust-like patterns
 
+// This script uses Holy C statement syntax (trailing semicolons, bare string
+// literals as print statements), so Holy C mode is enabled.
+#holyc on
+
 // Example 1: Result Type for Error Handling
 func divideWithResult(int a, int b) {
     if b == 0 {
